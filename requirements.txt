@@ -1,15 +1,14 @@
-# Archivo de configuración para dependencias iniciales.
-# Alayn: Tu PC leerá este archivo para instalar todo lo que nuestro motor necesita.
-
-fastapi==0.110.0
-uvicorn==0.29.0
-python-multipart==0.0.9
-requests==2.31.0
-python-dotenv==1.0.1
-groq==0.4.2
-edge-tts==6.1.9
-moviepy==1.0.3
+fastapi>=0.110.0
+uvicorn>=0.29.0
+python-multipart>=0.0.9
+requests>=2.31.0
+python-dotenv>=1.0.1
+groq>=0.4.2
+edge-tts>=6.1.9
+moviepy>=1.0.3
 instagrapi
 yt-dlp
 twilio
-duckduckgo-search==5.2.2
+duckduckgo-search>=5.2.2
+google-generativeai
+Pillow
