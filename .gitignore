@@ -1,0 +1,22 @@
+# Entornos virtuales
+venv/
+env/
+.env
+
+# Archivos de caché y compilados de Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Directorios de datos y archivos generados
+carrusel_generado/
+reels_generados/
+audios_temporales/
+music/
+
+# Sesión de Instagram (Contiene credenciales de cookies)
+ig_session.json
+
+# Archivos de sistema operativo
+.DS_Store
+Thumbs.db
