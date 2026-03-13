@@ -12,3 +12,4 @@ twilio
 duckduckgo-search>=5.2.2
 google-genai
 Pillow
+youtube-transcript-api
