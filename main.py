@@ -32,6 +32,7 @@ for folder in ["carrusel_generado", "reels_generados", "audios_temporales", "mus
         os.makedirs(folder)
 
 app.mount("/static", StaticFiles(directory="carrusel_generado"), name="static")
+app.mount("/reels", StaticFiles(directory="reels_generados"), name="reels")
 
 # MEMORIA TEMPORAL DE WHATSAPP
 memoria_whatsapp = {}
@@ -137,15 +138,21 @@ def correr_flujo_carrusel(mensaje_original: str, sender_number: str):
         print("🎬 Generando Reel con música...")
         ruta_reel = video_engine.crear_reel_desde_carrusel(rutas_imagenes, tema_sugerido)
         
+        # Obtener la URL base de Render o Ngrok desde una variable de entorno, si no existe usa una genérica
+        base_url = os.getenv("RENDER_EXTERNAL_URL", "https://agenciabot-alayn.onrender.com")
+        nombre_reel = os.path.basename(ruta_reel)
+        nombre_imagen_portada = os.path.basename(rutas_imagenes[0])
+        
+        enlace_video = f"{base_url}/reels/{nombre_reel}"
+        enlace_portada = f"{base_url}/static/{nombre_imagen_portada}"
+        
         msg_fin = (
-            f"✨ *¡TU CONTENIDO DE AGENCIA ESTÁ LISTO!* ✨\n\n"
-            f"📝 *Copy redacted:*\n\n{copy}\n\n"
-            f"📂 *Archivos en tu PC:*\n"
-            f"🖼️ Carrusel: `carrusel_generado/`\n"
-            f"🎬 Video Reel: `reels_generados/`"
+            f"✨ *¡TU CONTENIDO ESTÁ LISTO!* ✨\n\n"
+            f"🎬 *Descarga tu Reel aquí:*\n{enlace_video}\n\n"
+            f"📝 *Copy redacted:*\n\n{copy}"
         )
-        enviar_whatsapp_proactivo(sender_number, msg_fin)
-        print("🎉 Proceso multimedia completado.")
+        enviar_whatsapp_proactivo(sender_number, msg_fin, media_url=enlace_portada)
+        print("🎉 Proceso multimedia enviado a WhatsApp exitosamente.")
     else:
         enviar_whatsapp_proactivo(sender_number, "❌ Falló la generación de imágenes.")
 
