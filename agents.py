@@ -59,18 +59,52 @@ def analizar_texto_profundo(texto_crudo: str) -> str:
         DOCUMENTO O TRANSCRIPCIÓN DEL USUARIO:
         {texto_crudo}
         """
-        
         response = client.models.generate_content(
-            model='gemini-2.5-flash', # Rápido, barato y con ventana de contexto inmensa
-            contents=prompt_analisis,
+            model="gemini-1.5-pro",
+            contents=prompt_analisis
         )
-        
-        print("✅ [Agente NotebookLM] ¡Análisis profundo completado! Oro puro extraído.")
+        print("✅ [Agente NotebookLM] Análisis profundo completado.")
         return response.text
         
     except Exception as e:
-        print(f"❌ Error en el análisis profundo con Gemini: {e}")
-        return texto_crudo[:3000] # Fallback de seguridad
+        print(f"❌ Error en NotebookLM: {str(e)}")
+        return texto_crudo[:3000]
+
+def generar_presentacion_estudio(tema: str, contexto: str) -> str:
+    """
+    AGENTE NOTEBOOK_LM (Modo 3): Genera un Mega-Resumen estructurado
+    ideal para estudiar, prepararse para un podcast o entender un tema complejo.
+    """
+    print(f"📚 [Modo Estudio] Preparando Masterclass sobre: {tema}")
+    
+    try:
+        client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
+        
+        prompt_estudio = f"""
+        Actúa como el profesor más brillante de Harvard. Tu tarea es tomar la siguiente información en bruto sobre el tema '{tema}' 
+        y transformarla en un 'Cuaderno de Estudio' (estilo NotebookLM) extremadamente estructurado, fácil de digerir y profundo.
+        
+        Usa emojis estratégicamente, separa los bloques con saltos de línea claros y utiliza negritas para los conceptos importantes.
+        
+        DEBES incluir ESTRUCTURAMENTE estas 4 secciones:
+        1. 🎯 *Resumen Ejecutivo:* (Un párrafo poderoso de 3 líneas que capture la esencia absoluta).
+        2. 🧱 *Pilares Fundamentales:* (Los 3 a 5 puntos innegociables del tema, explicados con viñetas y profundidad analítica).
+        3. 💡 *Aplicación Práctica:* (¿Cómo usar esta información hoy mismo en la vida real o en un negocio?).
+        4. ❓ *Preguntas Frecuentes (FAQ):* (Formula 2 preguntas que alguien tendría sobre esto y respóndelas de forma brillante).
+        
+        INFORMACIÓN EN BRUTO (Contexto extraído de internet, audios, enlaces o imágenes):
+        {contexto}
+        """
+        
+        response = client.models.generate_content(
+            model="gemini-2.5-flash",
+            contents=prompt_estudio
+        )
+        print("✅ [Modo Estudio] Masterclass generada con éxito.")
+        return response.text
+    except Exception as e:
+        print(f"❌ Error generando Masterclass: {str(e)}")
+        return "Hubo un error al estructurar el cuaderno de estudio."
 
 import json
 

@@ -158,6 +158,55 @@ def generar_imagen_v2(titulo: str, cuerpo: str, indice: int, tema: str, estilo_n
     canvas.convert('RGB').save(path, quality=95)
     return path
 
+def crear_imagen_unica(tema: str, contexto: str):
+    """Genera una sola imagen de impacto basada en un tema y contexto."""
+    print(f"🎨 [Imagen Única] Creando pieza visual para: {tema}")
+    
+    if not os.path.exists("reels_generados"):
+        os.makedirs("reels_generados")
+        
+    estilo_nombre = random.choice(list(ESTILOS.keys()))
+    estilo = ESTILOS[estilo_nombre]
+    
+    # Pedir a Gemini un prompt artístico para el fondo
+    prompt_ia = f"An image that represents the concept of '{tema}' in a {estilo_nombre} style. {estilo['bg_prompt']}"
+    fondo = generar_ilustracion_gemini(prompt_ia)
+    
+    if not fondo:
+        fondo = Image.new('RGB', (1080, 1080), (30, 30, 30))
+        
+    canvas = fondo.resize((1080, 1080))
+    canvas = ImageOps.pad(canvas, (1080, 1080), method=Image.Resampling.LANCZOS)
+    
+    # Overlay sutil
+    overlay = Image.new('RGBA', (1080, 1080), estilo['overlay_color'])
+    canvas.paste(overlay, (0,0), overlay)
+    
+    draw = ImageDraw.Draw(canvas)
+    
+    # Cargar fuentes (reuse logic)
+    def get_font(name, size):
+        try: return ImageFont.truetype(f"C:\\Windows\\Fonts\\{name}", size)
+        except: return ImageFont.load_default()
+
+    font_tit = get_font(estilo['font_bold'], 120)
+    
+    # Dibujar título centrado
+    ancho_util = 1080 - 160
+    lineas = ajustar_texto_multilinea(tema.upper(), font_tit, ancho_util)
+    
+    y_text = (1080 - (len(lineas) * 140)) / 2
+    for linea in lineas:
+        w = draw.textlength(linea, font=font_tit)
+        x = (1080 - w) / 2
+        draw.text((x+5, y_text+5), linea, font=font_tit, fill=(0,0,0,180))
+        draw.text((x, y_text), linea, font=font_tit, fill=estilo['text_color'])
+        y_text += 140
+        
+    path = f"reels_generados/post_{random.randint(1000,9999)}.png"
+    canvas.convert('RGB').save(path, quality=95)
+    return path
+
 def generar_carrusel_completo(tema: str, diapositivas: list):
     """Orquestador: Crea las 5 imágenes con un estilo aleatorio."""
     print(f"🖨️  Generando carrusel profesional para: {tema}")
